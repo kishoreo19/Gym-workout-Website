@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Gym Workout App</title>
+<style>
+  body { font-family: Arial; background:#f4f4f4; margin:0; padding:20px; }
+  h1, h3 { text-align:center; }
+  .form-container, .workout-container { background:#fff; padding:20px; margin:20px auto; border-radius:10px; max-width:500px; box-shadow:0 2px 5px rgba(0,0,0,0.2);}
+  select, button { width:100%; padding:10px; margin:5px 0; border-radius:5px; border:1px solid #ccc; box-sizing:border-box;}
+  button { background:#28a745; color:#fff; border:none; cursor:pointer;}
+  ul { list-style:none; padding:0; }
+  li { background:#e2e2e2; margin:5px 0; padding:10px; border-radius:5px; display:flex; justify-content:space-between; align-items:center;}
+  .delete-btn { background:#dc3545; color:#fff; border:none; padding:5px 10px; border-radius:5px; cursor:pointer; }
+</style>
+</head>
+<body>
+
+<h1>Gym Workout App</h1>
+
+<div class="form-container">
+  <h3>Schedule a Workout</h3>
+  <select id="day">
+    <option value="">Select Day</option>
+    <option value="Monday">Monday</option>
+    <option value="Tuesday">Tuesday</option>
+    <option value="Wednesday">Wednesday</option>
+    <option value="Thursday">Thursday</option>
+    <option value="Friday">Friday</option>
+    <option value="Saturday">Saturday</option>
+    <option value="Sunday">Sunday</option>
+  </select>
+
+  <select id="cls">
+    <option value="">Select Class</option>
+    <option value="Morning">Morning</option>
+    <option value="Afternoon">Afternoon</option>
+    <option value="Evening">Evening</option>
+  </select>
+
+  <select id="workoutType">
+    <option value="">Select Workout Type</option>
+    <option value="Chest">Chest</option>
+    <option value="Back">Back</option>
+    <option value="Legs">Legs</option>
+    <option value="Arms">Arms</option>
+    <option value="Shoulders">Shoulders</option>
+  </select>
+
+  <button onclick="addWorkout()">Add Workout</button>
+</div>
+
+<div class="workout-container" id="workoutContainer">
+  <h3>Daily Workouts</h3>
+  <p id="noWorkout">No workouts added yet.</p>
+</div>
+
+<script>
+// Predefined exercises
+const predefinedWorkouts = {
+  Chest: [
+    {exercise:"Bench Press", sets:4, reps:10},
+    {exercise:"Incline Dumbbell Press", sets:3, reps:12},
+    {exercise:"Push-ups", sets:3, reps:15}
+  ],
+  Back: [
+    {exercise:"Pull-ups", sets:3, reps:10},
+    {exercise:"Deadlift", sets:4, reps:8},
+    {exercise:"Lat Pulldown", sets:3, reps:12}
+  ],
+  Legs: [
+    {exercise:"Squats", sets:4, reps:10},
+    {exercise:"Leg Press", sets:3, reps:12},
+    {exercise:"Lunges", sets:3, reps:15}
+  ],
+  Arms: [
+    {exercise:"Bicep Curls", sets:3, reps:12},
+    {exercise:"Tricep Dips", sets:3, reps:15},
+    {exercise:"Hammer Curls", sets:3, reps:10}
+  ],
+  Shoulders: [
+    {exercise:"Shoulder Press", sets:4, reps:10},
+    {exercise:"Lateral Raises", sets:3, reps:12},
+    {exercise:"Front Raises", sets:3, reps:12}
+  ]
+};
+
+// Store all added workouts
+let addedWorkouts = [];
+
+// Add workout
+function addWorkout(){
+  const day = document.getElementById('day').value;
+  const cls = document.getElementById('cls').value;
+  const type = document.getElementById('workoutType').value;
+
+  if(!day || !cls || !type){
+    alert('Please select Day, Class, and Workout Type!');
+    return;
+  }
+
+  // Add to array
+  addedWorkouts.push({day, cls, exercises: predefinedWorkouts[type]});
+  renderWorkouts();
+}
+
+// Delete a specific workout
+function deleteWorkout(index){
+  addedWorkouts.splice(index,1);
+  renderWorkouts();
+}
+
+// Render workouts
+function renderWorkouts(){
+  const container = document.getElementById('workoutContainer');
+  container.innerHTML = '<h3>Daily Workouts</h3>';
+
+  if(addedWorkouts.length === 0){
+    const p = document.createElement('p');
+    p.textContent = 'No workouts added yet.';
+    container.appendChild(p);
+    return;
+  }
+
+  addedWorkouts.forEach((w, index)=>{
+    const dayTitle = document.createElement('h2');
+    dayTitle.innerHTML = `${w.day} - <h6>${w.cls}</h6>`;
+    container.appendChild(dayTitle);
+
+    const ul = document.createElement('ul');
+    w.exercises.forEach(e=>{
+      const li = document.createElement('li');
+      li.textContent = `${e.exercise} - ${e.sets} sets x ${e.reps} reps`;
+      ul.appendChild(li);
+    });
+    container.appendChild(ul);
+
+    const delBtn = document.createElement('button');
+    delBtn.textContent = 'Delete';
+    delBtn.className = 'delete-btn';
+    delBtn.onclick = () => deleteWorkout(index);
+    container.appendChild(delBtn);
+  });
+}
+</script>
+
+</body>
+</html>
